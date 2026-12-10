@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>הכספים שלי</title>
+  
+  <!-- ===== התקנה כאפליקציה ===== -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0f1115">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="הכספים שלי">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+
+  <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header>
+    <h1>הכספים שלי</h1>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab active">⏱️ נוכחות</button>
+    <button class="tab" disabled>🏦 חסכונות</button>
+    <button class="tab" disabled>📈 השקעות</button>
+    <button class="tab" disabled>🎯 מטרות</button>
+  </nav>
+  <main>
+    <section id="attendance">
+      <div class="job-filter">
+        <button class="job-btn active" data-job="all">הכול</button>
+        <button class="job-btn" data-job="security">🛡️ אבטחה</button>
+        <button class="job-btn" data-job="appraisal">📋 שמאות</button>
+      </div>
+      <div class="month-bar">
+        <button id="prev-month">→</button>
+        <h2 id="month-title">חודש</h2>
+        <button id="next-month">←</button>
+      </div>
+      <div class="weekdays">
+        <span>א</span><span>ב</span><span>ג</span><span>ד</span><span>ה</span><span>ו</span><span>ש</span>
+      </div>
+      <div id="calendar" class="calendar"></div>
+      <div id="month-summary" class="summary"></div>
+
+      <!-- ===== כלים: יומן וגיבוי ===== -->
+      <div class="tools">
+        <button id="export-ics" class="btn-outline">📲 שלח משמרות חדשות ליומן</button>
+        <button id="backup-btn" class="btn-outline">💾 גיבוי (הורדת קובץ)</button>
+        <label class="btn-outline file-btn">
+          📂 שחזור מגיבוי
+          <input type="file" id="restore-input" accept=".json,application/json" hidden>
+        </label>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===== חלונית יום ===== -->
+  <div id="shift-modal" class="modal">
+    <div class="modal-box">
+
+      <div class="modal-header">
+        <h3 id="modal-title">יום</h3>
+        <button id="close-modal" class="close-btn">✕</button>
+      </div>
+
+      <p id="holiday-note" class="holiday-note"></p>
+
+      <div id="day-shifts"></div>
+
+      <h4 id="form-title">הוספת משמרת</h4>
+
+      <label>עבודה</label>
+      <div class="choice-row">
+        <button class="choice active" data-job="security">🛡️ אבטחה</button>
+        <button class="choice" data-job="appraisal">📋 שמאות</button>
+      </div>
+
+      <label for="shift-type">סוג משמרת</label>
+      <select id="shift-type"></select>
+
+      <div class="time-row" id="time-row">
+        <div>
+          <label for="shift-start">התחלה</label>
+          <input type="time" id="shift-start">
+        </div>
+        <div>
+          <label for="shift-end">סיום</label>
+          <input type="time" id="shift-end">
+        </div>
+      </div>
+
+      <div class="time-row range-row" id="range-row">
+        <div>
+          <label for="range-from">מתאריך</label>
+          <input type="date" id="range-from">
+        </div>
+        <div>
+          <label for="range-to">עד תאריך</label>
+          <input type="date" id="range-to">
+        </div>
+      </div>
+
+      <label class="toggle">
+        <input type="checkbox" id="special-toggle">
+        <span>⭐ תעריף מיוחד (חג / אירוע)</span>
+      </label>
+
+      <div id="special-box" class="special-box">
+        <label for="special-pct">אחוז לכל שעות המשמרת (ריק = חישוב רגיל)</label>
+        <input type="number" id="special-pct" placeholder="למשל 200" step="any" min="0" inputmode="decimal">
+
+        <label for="special-hours">שעות רגילות נוספות (100%)</label>
+        <input type="number" id="special-hours" placeholder="כל מספר, למשל 3.5" step="any" min="0" inputmode="decimal">
+
+        <label for="special-money">תוספת בשקלים</label>
+        <input type="number" id="special-money" placeholder="למשל 100" step="any" min="0" inputmode="decimal">
+      </div>
+
+      <button id="save-shift" class="btn-primary">➕ הוסף משמרת</button>
+      <button id="cancel-edit" class="btn-secondary">ביטול עריכה</button>
+
+    </div>
+  </div>
+
+  <!-- ===== חלונית הגדרות תלוש ===== -->
+  <div id="slip-modal" class="modal">
+    <div class="modal-box">
+
+      <div class="modal-header">
+        <h3 id="slip-title">הגדרות תלוש</h3>
+        <button id="close-slip" class="close-btn">✕</button>
+      </div>
+
+      <h4>מס הכנסה</h4>
+      <label for="slip-tax-mode">איך מחושב המס בעבודה הזו?</label>
+      <select id="slip-tax-mode">
+        <option value="brackets">לפי מדרגות + נקודות זיכוי (עבודה עיקרית)</option>
+        <option value="fixed">אחוז קבוע (עבודה נוספת / תיאום מס)</option>
+      </select>
+
+      <div id="slip-brackets">
+        <label for="slip-points">נקודות זיכוי</label>
+        <input type="number" id="slip-points" placeholder="למשל 2.25" step="any" min="0" inputmode="decimal">
+
+        <label for="slip-point-value">שווי נקודת זיכוי (₪ לחודש)</label>
+        <input type="number" id="slip-point-value" placeholder="242" step="any" min="0" inputmode="decimal">
+      </div>
+
+      <div id="slip-fixed">
+        <label for="slip-fixed-pct">אחוז מס (%)</label>
+        <input type="number" id="slip-fixed-pct" placeholder="כתוב בתלוש, למשל 10" step="any" min="0" inputmode="decimal">
+      </div>
+
+      <h4>ביטוח לאומי</h4>
+      <label for="slip-bl-mode">סוג משרה לביטוח לאומי</label>
+      <select id="slip-bl-mode">
+        <option value="normal">רגיל (משרה עיקרית)</option>
+        <option value="full">משרה נוספת (שיעור מלא)</option>
+      </select>
+
+      <h4>נסיעות</h4>
+      <label for="slip-travel">נסיעות לכל יום עבודה (₪)</label>
+      <input type="number" id="slip-travel" placeholder="למשל 16" step="any" min="0" inputmode="decimal">
+
+      <h4>פנסיה וקרן השתלמות</h4>
+      <label for="slip-pension">ניכוי עובד לפנסיה (%)</label>
+      <input type="number" id="slip-pension" placeholder="למשל 6" step="any" min="0" inputmode="decimal">
+
+      <label for="slip-hishtalmut">ניכוי עובד לקרן השתלמות (%)</label>
+      <input type="number" id="slip-hishtalmut" placeholder="0 אם אין" step="any" min="0" inputmode="decimal">
+
+      <label for="slip-pension-base">הפנסיה וההשתלמות מחושבות מ:</label>
+      <select id="slip-pension-base">
+        <option value="all">כל הברוטו</option>
+        <option value="base">שכר יסוד בלבד (שעות × תעריף)</option>
+      </select>
+
+      <h4>ניכויים נוספים</h4>
+      <div id="slip-others"></div>
+      <button id="add-other" class="btn-outline">➕ הוסף ניכוי</button>
+
+      <p class="slip-note">ביטוח לאומי ומס בריאות מחושבים לבד לפי החוק, לפי סוג המשרה.</p>
+
+      <button id="save-slip" class="btn-primary">💾 שמור</button>
+
+    </div>
+  </div>
+
+  <script src="calc.js"></script>
+  <script src="script.js"></script>
+  
+  <!-- הפעלת מצב אופליין -->
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js');
+    }
+  </script>
+</body>
+</html>
