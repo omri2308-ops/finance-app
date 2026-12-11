@@ -791,7 +791,14 @@ document.getElementById('export-ics').addEventListener('click', () => {
 
 // ===== גיבוי ושחזור =====
 document.getElementById('backup-btn').addEventListener('click', () => {
-  const backup = { app: 'finance-app', date: new Date().toISOString(), shifts: shifts, slips: slips };
+  const backup = {
+    app: 'finance-app',
+    date: new Date().toISOString(),
+    shifts: shifts,
+    slips: slips,
+    funds: JSON.parse(localStorage.getItem('funds') || 'null'),
+    savingsSettings: JSON.parse(localStorage.getItem('savings-settings') || 'null')
+  };
   downloadFile(JSON.stringify(backup, null, 2), `backup-${dateKey(new Date())}.json`, 'application/json');
 });
 
@@ -811,8 +818,10 @@ document.getElementById('restore-input').addEventListener('change', (e) => {
       if (data.slips) slips = data.slips;
       saveShifts();
       saveSlips();
-      renderCalendar();
+      if (data.funds) localStorage.setItem('funds', JSON.stringify(data.funds));
+      if (data.savingsSettings) localStorage.setItem('savings-settings', JSON.stringify(data.savingsSettings));
       alert('השחזור הצליח ✅');
+      location.reload(); // טוען מחדש את כל הלשוניות
     } catch (err) {
       alert('הקובץ לא תקין – בחר קובץ גיבוי של האפליקציה');
     }

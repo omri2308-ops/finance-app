@@ -1,0 +1,177 @@
+/* ===== לשונית חסכונות ===== */
+
+/* כרטיס סיכום */
+.sv-total,
+.sv-emergency,
+.fund-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 16px;
+  margin-bottom: 12px;
+}
+
+.sv-total {
+  border-right: 4px solid #4ade80;
+}
+
+.sv-label {
+  color: var(--muted);
+  font-size: 14px;
+  margin-bottom: 4px;
+}
+
+.sv-big {
+  font-size: 30px;
+  font-weight: 700;
+  color: #4ade80;
+  margin-bottom: 8px;
+}
+
+.sv-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 0;
+  font-size: 14px;
+}
+
+.sv-row span:last-child {
+  text-align: left;
+}
+
+/* תחזית: 4 קוביות */
+.sv-proj {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  margin: 12px 0;
+}
+
+.sv-proj div {
+  background: var(--bg);
+  border-radius: 10px;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.sv-proj span {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.sv-proj b {
+  font-size: 16px;
+}
+
+/* גרף */
+.sv-chart {
+  width: 100%;
+  height: 120px;
+  margin-top: 4px;
+}
+
+.chart-line {
+  fill: none;
+  stroke: #4ade80;
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+
+.chart-area {
+  fill: rgba(74, 222, 128, 0.12);
+}
+
+.chart-labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.sv-note {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 8px;
+  line-height: 1.5;
+}
+
+/* קרן חירום */
+.progress {
+  height: 10px;
+  background: var(--bg);
+  border-radius: 6px;
+  overflow: hidden;
+  margin-top: 8px;
+}
+
+.progress-fill {
+  height: 100%;
+  background: #4ade80;
+}
+
+/* כרטיס קופה */
+.fund-card { border-right: 4px solid var(--accent); }
+.fund-card.pension    { border-right-color: #a78bfa; }
+.fund-card.hishtalmut { border-right-color: #60a5fa; }
+.fund-card.gemel      { border-right-color: #4ade80; }
+.fund-card.bank,
+.fund-card.emergency  { border-right-color: #f5a524; }
+
+.fund-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.fund-name {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.fund-sub {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.fund-actions {
+  display: flex;
+  gap: 4px;
+}
+
+.fund-balance {
+  font-size: 24px;
+  font-weight: 700;
+  margin-top: 10px;
+}
+
+.fund-date {
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+
+.fund-date.old {
+  color: #f5a524;
+}
+
+.fund-liquid {
+  font-size: 13px;
+  background: var(--bg);
+  border-radius: 8px;
+  padding: 6px 10px;
+  margin-bottom: 8px;
+}
+
+.sv-row.muted {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.fee-cost {
+  color: #f87171;
+  font-size: 13px;
+}

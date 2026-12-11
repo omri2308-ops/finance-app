@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>הכספים שלי</title>
-  
+
   <!-- ===== התקנה כאפליקציה ===== -->
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#0f1115">
@@ -16,6 +16,7 @@
 
   <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="savings.css">
 </head>
 <body>
 
@@ -24,13 +25,13 @@
   </header>
 
   <nav class="tabs">
-    <button class="tab active">⏱️ נוכחות</button>
-    <button class="tab" disabled>🏦 חסכונות</button>
-    <button class="tab" disabled>📈 השקעות</button>
-    <button class="tab" disabled>🎯 מטרות</button>
+    <button class="tab active" data-tab="attendance">⏱️ נוכחות</button>
+    <button class="tab" data-tab="savings">🏦 חסכונות</button>
+    <button class="tab" data-tab="investments" disabled>📈 השקעות</button>
+    <button class="tab" data-tab="goals" disabled>🎯 מטרות</button>
   </nav>
   <main>
-    <section id="attendance">
+    <section id="attendance" class="page">
       <div class="job-filter">
         <button class="job-btn active" data-job="all">הכול</button>
         <button class="job-btn" data-job="security">🛡️ אבטחה</button>
@@ -56,6 +57,11 @@
           <input type="file" id="restore-input" accept=".json,application/json" hidden>
         </label>
       </div>
+    </section>
+
+    <!-- ===== לשונית חסכונות ===== -->
+    <section id="savings" class="page" style="display: none;">
+      <div id="savings-content"></div>
     </section>
   </main>
 
@@ -191,9 +197,109 @@
     </div>
   </div>
 
+  <!-- ===== חלונית קופה ===== -->
+  <div id="fund-modal" class="modal">
+    <div class="modal-box">
+
+      <div class="modal-header">
+        <h3 id="fund-title">קופה</h3>
+        <button id="close-fund" class="close-btn">✕</button>
+      </div>
+
+      <label for="fund-type">סוג</label>
+      <select id="fund-type">
+        <option value="pension">🏛️ קרן פנסיה</option>
+        <option value="hishtalmut">🎓 קרן השתלמות</option>
+        <option value="gemel">📈 גמל להשקעה</option>
+        <option value="bank">🏦 חיסכון בבנק</option>
+        <option value="emergency">🛟 קרן חירום</option>
+      </select>
+
+      <label for="fund-name">שם</label>
+      <input type="text" id="fund-name" placeholder="למשל השתלמות – אבטחה">
+
+      <div class="time-row">
+        <div>
+          <label for="fund-company">חברה</label>
+          <input type="text" id="fund-company" placeholder="למשל כלל">
+        </div>
+        <div>
+          <label for="fund-track">מסלול</label>
+          <input type="text" id="fund-track" placeholder="למשל S&P 500">
+        </div>
+      </div>
+
+      <div class="time-row">
+        <div>
+          <label for="fund-balance">יתרה (₪)</label>
+          <input type="number" id="fund-balance" step="any" min="0" inputmode="decimal">
+        </div>
+        <div>
+          <label for="fund-balanceDate">נכון לתאריך</label>
+          <input type="date" id="fund-balanceDate">
+        </div>
+      </div>
+
+      <div class="time-row">
+        <div>
+          <label for="fund-startDate">תאריך פתיחה</label>
+          <input type="date" id="fund-startDate">
+        </div>
+        <div>
+          <label for="fund-liquidDate">תאריך נזילות</label>
+          <input type="date" id="fund-liquidDate">
+        </div>
+      </div>
+
+      <label for="fund-monthlyDeposit">הפקדה חודשית כוללת (₪) – שלך + מעסיק</label>
+      <input type="number" id="fund-monthlyDeposit" step="any" min="0" inputmode="decimal">
+
+      <div class="time-row">
+        <div>
+          <label for="fund-feeDeposit">ד״נ מהפקדה (%)</label>
+          <input type="number" id="fund-feeDeposit" step="any" min="0" inputmode="decimal">
+        </div>
+        <div>
+          <label for="fund-feeBalance">ד״נ מצבירה (%)</label>
+          <input type="number" id="fund-feeBalance" step="any" min="0" inputmode="decimal">
+        </div>
+      </div>
+
+      <button id="save-fund" class="btn-primary">💾 שמור</button>
+
+    </div>
+  </div>
+
+  <!-- ===== חלונית הגדרות חסכונות ===== -->
+  <div id="sv-settings-modal" class="modal">
+    <div class="modal-box">
+
+      <div class="modal-header">
+        <h3>⚙️ הגדרות והנחות</h3>
+        <button id="close-sv-settings" class="close-btn">✕</button>
+      </div>
+
+      <label for="sv-birthYear">שנת לידה</label>
+      <input type="number" id="sv-birthYear" placeholder="1998" inputmode="numeric">
+
+      <label for="sv-expectedReturn">תשואה שנתית צפויה אחרי אינפלציה (%)</label>
+      <input type="number" id="sv-expectedReturn" placeholder="4" step="any" inputmode="decimal">
+
+      <label for="sv-monthlyExpenses">הוצאות חודשיות ממוצעות (₪)</label>
+      <input type="number" id="sv-monthlyExpenses" placeholder="למשל 8000" step="any" min="0" inputmode="decimal">
+
+      <label for="sv-emergencyMonths">כמה חודשי הוצאות בקרן חירום</label>
+      <input type="number" id="sv-emergencyMonths" placeholder="6" step="any" min="0" inputmode="decimal">
+
+      <button id="save-sv-settings" class="btn-primary">💾 שמור</button>
+
+    </div>
+  </div>
+
   <script src="calc.js"></script>
   <script src="script.js"></script>
-  
+  <script src="savings.js"></script>
+
   <!-- הפעלת מצב אופליין -->
   <script>
     if ('serviceWorker' in navigator) {
