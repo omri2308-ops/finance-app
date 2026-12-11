@@ -17,6 +17,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="savings.css">
+  <link rel="stylesheet" href="incomes.css">
 </head>
 <body>
 
@@ -47,6 +48,7 @@
       </div>
       <div id="calendar" class="calendar"></div>
       <div id="month-summary" class="summary"></div>
+      <div id="income-summary" class="summary"></div>
 
       <!-- ===== כלים: יומן וגיבוי ===== -->
       <div class="tools">
@@ -296,9 +298,33 @@
     </div>
   </div>
 
+  <!-- ===== חלונית הכנסה קבועה ===== -->
+  <div id="income-modal" class="modal">
+    <div class="modal-box">
+
+      <div class="modal-header">
+        <h3 id="income-title">הכנסה</h3>
+        <button id="close-income" class="close-btn">✕</button>
+      </div>
+
+      <label for="income-name">שם</label>
+      <input type="text" id="income-name" placeholder="למשל שכירות">
+
+      <h4>סכום לפי חודש</h4>
+      <p class="slip-note">השורה הראשונה = מתי ההכנסה התחילה. אם הסכום משתנה, מוסיפים שורה עם החודש והסכום החדש.</p>
+      <div id="income-changes"></div>
+      <button id="add-change" class="btn-outline">➕ שינוי סכום מחודש מסוים</button>
+
+      <button id="save-income" class="btn-primary">💾 שמור</button>
+      <button id="delete-income" class="btn-outline">🗑️ מחק הכנסה</button>
+
+    </div>
+  </div>
+
   <script src="calc.js"></script>
   <script src="script.js"></script>
   <script src="savings.js"></script>
+  <script src="incomes.js"></script>
 
   <!-- הפעלת מצב אופליין -->
   <script>

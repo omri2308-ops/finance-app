@@ -710,6 +710,9 @@ function renderSummary() {
   summaryEl.querySelectorAll('.slip-btn').forEach(btn => {
     btn.addEventListener('click', () => openSlip(btn.dataset.job));
   });
+
+  // הכנסות קבועות (שכירות וכו') – בקובץ incomes.js
+  if (typeof renderIncomes === 'function') renderIncomes(grandNet);
 }
 
 // ===== שליחה ליומן של האייפון =====
@@ -796,6 +799,7 @@ document.getElementById('backup-btn').addEventListener('click', () => {
     date: new Date().toISOString(),
     shifts: shifts,
     slips: slips,
+    incomes: JSON.parse(localStorage.getItem('incomes') || 'null'),
     funds: JSON.parse(localStorage.getItem('funds') || 'null'),
     savingsSettings: JSON.parse(localStorage.getItem('savings-settings') || 'null')
   };
@@ -818,6 +822,7 @@ document.getElementById('restore-input').addEventListener('change', (e) => {
       if (data.slips) slips = data.slips;
       saveShifts();
       saveSlips();
+      if (data.incomes) localStorage.setItem('incomes', JSON.stringify(data.incomes));
       if (data.funds) localStorage.setItem('funds', JSON.stringify(data.funds));
       if (data.savingsSettings) localStorage.setItem('savings-settings', JSON.stringify(data.savingsSettings));
       alert('השחזור הצליח ✅');

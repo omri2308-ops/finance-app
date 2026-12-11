@@ -1,0 +1,12 @@
+/* ===== הכנסות קבועות ===== */
+.summary-card.income {
+  border-right-color: #fbbf24;
+}
+
+.income-edit {
+  font-size: 13px;
+  margin-right: 4px;
+}
+
+.other-row .change-from   { flex: 2; }
+.other-row .change-amount { flex: 1; }

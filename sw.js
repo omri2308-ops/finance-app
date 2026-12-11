@@ -1,6 +1,6 @@
 // ===== Service Worker: מאפשר לאפליקציה לעבוד גם בלי אינטרנט =====
 // כשמשנים קוד – מעלים את המספר (v1 → v2), כדי שהגרסה החדשה תיטען
-const CACHE = 'finance-app-v2';
+const CACHE = 'finance-app-v3';
 
 const FILES = [
   './',
@@ -10,6 +10,8 @@ const FILES = [
   './script.js',
   './savings.js',
   './savings.css',
+  './incomes.js',
+  './incomes.css',
   './manifest.json',
   './icon-192.png',
   './icon-512.png',
@@ -33,10 +35,11 @@ self.addEventListener('activate', (e) => {
 });
 
 // כל בקשה: קודם מנסים מהאינטרנט (כדי לקבל עדכונים), ואם אין – מהמכשיר
+// cache: 'no-cache' = תמיד לבדוק אם יש גרסה חדשה, בלי לחכות 10 דקות
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
   e.respondWith(
-    fetch(e.request)
+    fetch(e.request, { cache: 'no-cache' })
       .then(res => {
         const copy = res.clone();
         caches.open(CACHE).then(cache => cache.put(e.request, copy));
