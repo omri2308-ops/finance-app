@@ -10,3 +10,13 @@
 
 .other-row .change-from   { flex: 2; }
 .other-row .change-amount { flex: 1; }
+
+/* ===== הכנסות נוספות (עבודה צדדית) ===== */
+.summary-card.extra {
+  border-right-color: #22d3ee;
+}
+
+.extra-delete {
+  font-size: 13px;
+  margin-right: 4px;
+}

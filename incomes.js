@@ -1,7 +1,8 @@
-// ===== הכנסות קבועות (שכירות וכו') =====
+// ===== הכנסות: קבועות (שכירות) + נוספות (עבודה צדדית) =====
 
-// כל הכנסה: שם + רשימת סכומים לפי חודש התחלה
-// למשל: מינואר 2026 – 3,300 ₪. אם הסכום משתנה, מוסיפים שורה חדשה עם חודש וסכום.
+// שני סוגים באותה רשימה:
+// 1. קבועה – שם + רשימת סכומים לפי חודש התחלה (למשל שכירות: מינואר 2026 – 3,300 ₪)
+// 2. נוספת (kind: 'oneoff') – סכום חד-פעמי בתאריך מסוים, נקי, בלי חישובים ומסים
 const DEFAULT_INCOMES = [
   { id: 1, name: 'שכירות', changes: [{ from: '2026-01', amount: 3300 }] }
 ];
@@ -56,7 +57,12 @@ function renderIncomes(net) {
   const ym = `${currentDate.getFullYear()}-${String(currentDate.getMonth() + 1).padStart(2, '0')}`;
 
   let totalIncome = 0;
-  const rows = incomes.map(inc => {
+  const fixedList = incomes.filter(inc => inc.kind !== 'oneoff');
+  const extraList = incomes
+    .filter(inc => inc.kind === 'oneoff' && inc.date.startsWith(ym))
+    .sort((a, b) => (a.date < b.date ? -1 : 1));
+
+  const rows = fixedList.map(inc => {
     const amount = incomeAmount(inc, ym);
     totalIncome += amount;
     const next = nextChange(inc, ym);
@@ -69,21 +75,44 @@ function renderIncomes(net) {
     `;
   }).join('');
 
+  // הכנסות נוספות של החודש
+  let extraTotal = 0;
+  const extraRows = extraList.map(inc => {
+    extraTotal += inc.amount;
+    const [, m, d] = inc.date.split('-');
+    return `
+      <div class="summary-row">
+        <span>${d}/${m} · ${esc(inc.name)} <button class="delete-btn extra-delete" data-id="${inc.id}">🗑️</button></span>
+        <span>${formatMoney(inc.amount)}</span>
+      </div>
+    `;
+  }).join('');
+  totalIncome += extraTotal;
+
   el.innerHTML = `
     <div class="summary-card income">
       <h3>💵 הכנסות קבועות</h3>
       ${rows || '<p class="empty-text">אין הכנסות קבועות</p>'}
-      <button id="add-income" class="slip-btn">➕ הוסף הכנסה</button>
+      <button id="add-income" class="slip-btn">➕ הוסף הכנסה קבועה</button>
+    </div>
+    <div class="summary-card extra">
+      <h3>🔧 הכנסות נוספות החודש</h3>
+      ${extraRows || '<p class="empty-text">עוד לא נוספו הכנסות החודש</p>'}
+      ${extraTotal ? `<div class="summary-row total"><span>סה״כ</span><span>${formatMoney(extraTotal)}</span></div>` : ''}
+      <button id="add-extra" class="slip-btn">➕ הוסף סכום</button>
     </div>
     <div class="summary-card grand">
       <div class="summary-row net"><span>💰 סה״כ נכנס לחשבון החודש</span><span>${formatMoney(net + totalIncome)}</span></div>
-      <p class="sv-note">נטו מהעבודות (הערכה) + הכנסות קבועות</p>
+      <p class="sv-note">נטו מהעבודות (הערכה) + הכנסות קבועות + הכנסות נוספות</p>
     </div>
   `;
 
   el.querySelectorAll('.income-edit').forEach(b =>
     b.addEventListener('click', () => openIncome(Number(b.dataset.id))));
   document.getElementById('add-income').addEventListener('click', () => openIncome(null));
+  document.getElementById('add-extra').addEventListener('click', openExtra);
+  el.querySelectorAll('.extra-delete').forEach(b =>
+    b.addEventListener('click', () => deleteExtra(Number(b.dataset.id))));
 }
 
 // ===== חלונית הכנסה =====
@@ -166,6 +195,72 @@ deleteIncomeBtn.addEventListener('click', () => {
 document.getElementById('close-income').addEventListener('click', () => incomeModal.classList.remove('show'));
 incomeModal.addEventListener('click', (e) => {
   if (e.target === incomeModal) incomeModal.classList.remove('show');
+});
+
+// ===== חלונית הכנסה נוספת (נבנית מכאן, בלי לשנות את index.html) =====
+document.body.insertAdjacentHTML('beforeend', `
+  <div id="extra-modal" class="modal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>🔧 הכנסה נוספת</h3>
+        <button id="close-extra" class="close-btn">✕</button>
+      </div>
+
+      <label for="extra-date">תאריך</label>
+      <input type="date" id="extra-date">
+
+      <label for="extra-name">על מה</label>
+      <input type="text" id="extra-name" placeholder="למשל החלפת רפידות, אבחון תקלה">
+
+      <label for="extra-amount">סכום נקי (₪)</label>
+      <input type="number" id="extra-amount" placeholder="למשל 350" step="any" min="0" inputmode="decimal">
+
+      <button id="save-extra" class="btn-primary">💾 שמור</button>
+    </div>
+  </div>
+`);
+
+const extraModal = document.getElementById('extra-modal');
+
+function openExtra() {
+  // ברירת מחדל: היום, אם החודש המוצג הוא החודש הנוכחי; אחרת ה-1 בחודש המוצג
+  const today = new Date();
+  const sameMonth = today.getFullYear() === currentDate.getFullYear() && today.getMonth() === currentDate.getMonth();
+  document.getElementById('extra-date').value = dateKey(sameMonth ? today : new Date(currentDate.getFullYear(), currentDate.getMonth(), 1));
+  document.getElementById('extra-name').value = '';
+  document.getElementById('extra-amount').value = '';
+  extraModal.classList.add('show');
+}
+
+document.getElementById('save-extra').addEventListener('click', () => {
+  const date = document.getElementById('extra-date').value;
+  const amount = Number(document.getElementById('extra-amount').value) || 0;
+  if (!date || !amount) {
+    alert('צריך תאריך וסכום');
+    return;
+  }
+  incomes.push({
+    id: Date.now(),
+    kind: 'oneoff',
+    date: date,
+    name: document.getElementById('extra-name').value || 'עבודה צדדית',
+    amount: amount
+  });
+  saveIncomes();
+  extraModal.classList.remove('show');
+  renderSummary();
+});
+
+function deleteExtra(id) {
+  if (!confirm('למחוק את הסכום?')) return;
+  incomes = incomes.filter(x => x.id !== id);
+  saveIncomes();
+  renderSummary();
+}
+
+document.getElementById('close-extra').addEventListener('click', () => extraModal.classList.remove('show'));
+extraModal.addEventListener('click', (e) => {
+  if (e.target === extraModal) extraModal.classList.remove('show');
 });
 
 // ציור ראשון (script.js כבר צייר את הלוח לפני שהקובץ הזה נטען)
