@@ -1,0 +1,53 @@
+/* ===== לשונית מטרות ===== */
+.goal-flow {
+  border-right-color: #60a5fa;
+}
+
+.goal-free {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 12px;
+  padding: 12px;
+  background: rgba(74, 222, 128, 0.12);
+  border-radius: 10px;
+  color: #4ade80;
+  font-size: 15px;
+}
+
+.goal-free b {
+  font-size: 20px;
+}
+
+.goal-free.negative {
+  background: rgba(248, 113, 113, 0.12);
+  color: #f87171;
+}
+
+.goal-card {
+  border-right-color: #fbbf24;
+}
+
+.goal-card .fund-balance small {
+  font-size: 14px;
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.goal-when {
+  font-size: 14px;
+  margin: 8px 0 4px;
+}
+
+.goal-tip {
+  font-size: 13px;
+  background: #2a2410;
+  color: #f5d76e;
+  border-radius: 8px;
+  padding: 8px 10px;
+  margin-top: 8px;
+  line-height: 1.5;
+}
+
+.other-row .outflow-name   { flex: 2; }
+.other-row .outflow-amount { flex: 1; }

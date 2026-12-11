@@ -1,6 +1,6 @@
 // ===== Service Worker: מאפשר לאפליקציה לעבוד גם בלי אינטרנט =====
 // כשמשנים קוד – מעלים את המספר (v1 → v2), כדי שהגרסה החדשה תיטען
-const CACHE = 'finance-app-v3';
+const CACHE = 'finance-app-v4';
 
 const FILES = [
   './',
@@ -12,6 +12,8 @@ const FILES = [
   './savings.css',
   './incomes.js',
   './incomes.css',
+  './goals.js',
+  './goals.css',
   './manifest.json',
   './icon-192.png',
   './icon-512.png',

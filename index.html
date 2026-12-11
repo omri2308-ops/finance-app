@@ -18,6 +18,7 @@
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="savings.css">
   <link rel="stylesheet" href="incomes.css">
+  <link rel="stylesheet" href="goals.css">
 </head>
 <body>
 
@@ -28,8 +29,7 @@
   <nav class="tabs">
     <button class="tab active" data-tab="attendance">⏱️ נוכחות</button>
     <button class="tab" data-tab="savings">🏦 חסכונות</button>
-    <button class="tab" data-tab="investments" disabled>📈 השקעות</button>
-    <button class="tab" data-tab="goals" disabled>🎯 מטרות</button>
+    <button class="tab" data-tab="goals">🎯 מטרות</button>
   </nav>
   <main>
     <section id="attendance" class="page">
@@ -64,6 +64,11 @@
     <!-- ===== לשונית חסכונות ===== -->
     <section id="savings" class="page" style="display: none;">
       <div id="savings-content"></div>
+    </section>
+
+    <!-- ===== לשונית מטרות ===== -->
+    <section id="goals" class="page" style="display: none;">
+      <div id="goals-content"></div>
     </section>
   </main>
 
@@ -325,6 +330,7 @@
   <script src="script.js"></script>
   <script src="savings.js"></script>
   <script src="incomes.js"></script>
+  <script src="goals.js"></script>
 
   <!-- הפעלת מצב אופליין -->
   <script>
